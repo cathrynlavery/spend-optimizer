@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Credit Card Optimization Plan</title>
+  <style>
+    :root {
+      --bg: #f8f9fa;
+      --card-bg: #ffffff;
+      --text: #1a1a2e;
+      --text-muted: #6c757d;
+      --border: #dee2e6;
+      --success: #198754;
+      --warning: #fd7e14;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #1a1a2e;
+        --card-bg: #16213e;
+        --text: #e8e8e8;
+        --text-muted: #adb5bd;
+        --border: #2d3748;
+      }
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 2rem;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 2rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 2px solid var(--border);
+    }
+
+    h1 { font-size: 2rem; margin-bottom: 0.5rem; }
+
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 1rem;
+    }
+
+    .highlight-box {
+      background: linear-gradient(135deg, var(--success), #20c997);
+      color: white;
+      padding: 2rem;
+      border-radius: 12px;
+      text-align: center;
+      margin: 2rem 0;
+    }
+
+    .highlight-box h2 {
+      font-size: 2.5rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.5rem;
+      margin: 2rem 0;
+    }
+
+    .card-panel {
+      background: var(--card-bg);
+      border-radius: 12px;
+      padding: 1.5rem;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      border-left: 4px solid var(--border);
+    }
+
+    .card-panel h3 {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .card-number {
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      font-family: monospace;
+    }
+
+    .card-meta {
+      display: flex;
+      justify-content: space-between;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 1rem;
+    }
+
+    .rewards-list {
+      list-style: none;
+    }
+
+    .rewards-list li {
+      padding: 0.4rem 0;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.9rem;
+    }
+
+    .multiplier {
+      background: var(--success);
+      color: white;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      min-width: 24px;
+      text-align: center;
+    }
+
+    .best-for {
+      margin-top: 1rem;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    section {
+      background: var(--card-bg);
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin: 1.5rem 0;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+
+    section h2 {
+      margin-bottom: 1rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 2px solid var(--border);
+      font-size: 1.25rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th, td {
+      padding: 0.75rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      font-weight: 600;
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+    }
+
+    .amount {
+      font-family: monospace;
+      font-weight: 600;
+    }
+
+    .positive { color: var(--success); }
+
+    .action-badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-size: 0.7rem;
+      font-weight: 600;
+    }
+
+    .action-badge.move {
+      background: #fff3cd;
+      color: #856404;
+    }
+
+    .action-badge.ok {
+      background: #d4edda;
+      color: #155724;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .action-badge.move { background: rgba(255, 193, 7, 0.2); color: #ffc107; }
+      .action-badge.ok { background: rgba(25, 135, 84, 0.2); color: #20c997; }
+    }
+
+    .checklist {
+      list-style: none;
+    }
+
+    .checklist li {
+      padding: 0.75rem 0;
+      padding-left: 2rem;
+      position: relative;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .checklist li::before {
+      content: "\2610";
+      position: absolute;
+      left: 0;
+      font-size: 1.1rem;
+    }
+
+    .tip-box {
+      background: rgba(13, 110, 253, 0.1);
+      border-left: 4px solid #0d6efd;
+      padding: 1rem;
+      margin: 1rem 0;
+      border-radius: 0 8px 8px 0;
+      font-size: 0.9rem;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--text-muted);
+      padding: 2rem 0;
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Credit Card Optimization Plan</h1>
+  <p class="subtitle">Maximizing Rewards on Your Business Spend</p>
+</header>
+
+<div class="highlight-box">
+  <h2>$X,XXX/year</h2>
+  <p>Potential rewards with optimized card usage</p>
+</div>
+
+<section>
+  <h2>Your Card Arsenal</h2>
+  <div class="card-grid">
+    <!-- TEMPLATE: Card Panel
+    <div class="card-panel" style="border-left-color: #COLOR;">
+      <h3>
+        <span class="card-number" style="background: #COLOR; color: white;">XXXX</span>
+        Card Name
+      </h3>
+      <div class="card-meta">
+        <span>$XXX/year fee</span>
+        <span>$XXXK cap</span>
+      </div>
+      <ul class="rewards-list">
+        <li><span class="multiplier">4x</span> Category Name</li>
+        <li><span class="multiplier">3x</span> Category Name</li>
+        <li><span class="multiplier">1x</span> Everything else</li>
+      </ul>
+      <p class="best-for"><strong>Best for:</strong> Description</p>
+    </div>
+    -->
+  </div>
+</section>
+
+<section>
+  <h2>Spend Routing Strategy</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Category</th>
+        <th>Monthly Est.</th>
+        <th>Use This Card</th>
+        <th>Multiplier</th>
+        <th>Annual Rewards</th>
+      </tr>
+    </thead>
+    <tbody>
+      <!-- TEMPLATE: Routing Row
+      <tr>
+        <td><strong>Category Name</strong><br><small style="color: var(--text-muted);">Examples</small></td>
+        <td class="amount">$X,XXX</td>
+        <td><span class="card-number" style="background: #COLOR; color: white;">XXXX</span></td>
+        <td>4x</td>
+        <td class="amount positive">$X,XXX</td>
+      </tr>
+      -->
+      <tr style="background: var(--bg); font-weight: 600;">
+        <td>TOTAL</td>
+        <td class="amount">$X,XXX/mo</td>
+        <td></td>
+        <td></td>
+        <td class="amount positive">$X,XXX/yr</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="tip-box">
+    <strong>Watch for category caps:</strong> Track spending against annual limits. When you hit a cap, switch to the next best card for that category.
+  </div>
+</section>
+
+<section>
+  <h2>Action Items - Move These Charges</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Service</th>
+        <th>Current</th>
+        <th>Move To</th>
+        <th>Why</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      <!-- TEMPLATE: Action Row
+      <tr>
+        <td>Service Name</td>
+        <td><span class="card-number" style="background: #COLOR; color: white;">XXXX</span></td>
+        <td><span class="card-number" style="background: #COLOR; color: white;">XXXX</span></td>
+        <td>Reason</td>
+        <td><span class="action-badge move">MOVE</span></td>
+      </tr>
+      -->
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <h2>Quick Reference</h2>
+  <div class="card-grid">
+    <!-- TEMPLATE: Quick Reference Box
+    <div style="background: rgba(COLOR, 0.1); padding: 1.25rem; border-radius: 8px;">
+      <h3 style="margin-bottom: 0.75rem; font-size: 1rem;">Card XXXX - Category</h3>
+      <ul style="list-style: none; font-size: 0.9rem;">
+        <li>Service 1</li>
+        <li>Service 2</li>
+        <li>Service 3</li>
+      </ul>
+    </div>
+    -->
+  </div>
+</section>
+
+<section>
+  <h2>Monthly Checklist</h2>
+  <ul class="checklist">
+    <li>Review new subscriptions - assign to optimal card</li>
+    <li>Check category spend against caps</li>
+    <li>Verify high-value charges on correct cards</li>
+    <li>Update payment methods for any "MOVE" items</li>
+    <li>Review card statements for unexpected charges</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Annual Fees vs. Rewards</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Card</th>
+        <th>Annual Fee</th>
+        <th>Est. Rewards</th>
+        <th>Net Benefit</th>
+      </tr>
+    </thead>
+    <tbody>
+      <!-- TEMPLATE: ROI Row
+      <tr>
+        <td>Card Name</td>
+        <td class="amount">$XXX</td>
+        <td class="amount positive">$X,XXX</td>
+        <td class="amount positive">+$X,XXX</td>
+      </tr>
+      -->
+      <tr style="background: var(--bg); font-weight: 700;">
+        <td>TOTAL</td>
+        <td class="amount">$XXX</td>
+        <td class="amount positive">$X,XXX</td>
+        <td class="amount positive">+$X,XXX</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<footer>
+  <p>Generated by Spend Optimizer</p>
+  <p>Last updated: DATE</p>
+</footer>
+
+</body>
+</html>

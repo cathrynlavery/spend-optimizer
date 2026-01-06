@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Spend Optimizer</title>
+  <style>
+    :root {
+      --bg: #f8f9fa;
+      --card-bg: #ffffff;
+      --text: #1a1a2e;
+      --text-muted: #6c757d;
+      --border: #dee2e6;
+      --accent: #0d6efd;
+      --success: #198754;
+      --warning: #fd7e14;
+      --danger: #dc3545;
+      --keep: #198754;
+      --cancel: #dc3545;
+      --investigate: #fd7e14;
+      --dispute: #6f42c1;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #1a1a2e;
+        --card-bg: #16213e;
+        --text: #e8e8e8;
+        --text-muted: #adb5bd;
+        --border: #2d3748;
+      }
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 2rem;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    /* Header */
+    header {
+      margin-bottom: 2rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 2px dashed var(--accent);
+    }
+
+    .header-grid {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    .header-stats {
+      display: flex;
+      gap: 2rem;
+      flex-wrap: wrap;
+    }
+
+    .stat {
+      text-align: center;
+    }
+
+    .stat-value {
+      font-size: 2rem;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+
+    .stat-value.positive { color: var(--success); }
+    .stat-value.warning { color: var(--warning); }
+
+    .stat-label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .meta {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-top: 1rem;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    /* Buttons */
+    button {
+      padding: 8px 16px;
+      border: none;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: white;
+    }
+
+    .btn-primary:hover { opacity: 0.9; }
+
+    .btn-secondary {
+      background: var(--border);
+      color: var(--text);
+    }
+
+    .btn-secondary:hover { background: var(--text-muted); color: white; }
+
+    .btn-danger {
+      background: var(--danger);
+      color: white;
+    }
+
+    /* Card Legend */
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      padding: 1rem;
+      background: var(--card-bg);
+      border-radius: 8px;
+      margin-bottom: 1.5rem;
+      border: 1px solid var(--border);
+    }
+
+    .legend-title {
+      width: 100%;
+      font-weight: 600;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 0.5rem;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.85rem;
+    }
+
+    /* Card Badges - customize colors per card */
+    .card-badge {
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      font-family: monospace;
+    }
+
+    /* Default card colors - replace XXXX with actual last 4 digits */
+    .card-1 { background: #b8860b; color: white; }
+    .card-2 { background: #6f42c1; color: white; }
+    .card-3 { background: #0d6efd; color: white; }
+    .card-4 { background: #1a365d; color: white; }
+
+    /* Sections */
+    .section {
+      background: var(--card-bg);
+      border-radius: 12px;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+      overflow: hidden;
+    }
+
+    .section.empty { display: none; }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 1rem 1.5rem;
+      background: var(--border);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .section-header:hover { opacity: 0.9; }
+
+    .section-header::before {
+      content: '\25BC';
+      font-size: 0.6rem;
+      color: var(--text-muted);
+      transition: transform 0.2s;
+    }
+
+    .section.collapsed .section-header::before {
+      transform: rotate(-90deg);
+    }
+
+    .section.collapsed .section-content { display: none; }
+
+    .section-header h2 {
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
+    .section-count {
+      margin-left: auto;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .section-amount {
+      font-family: monospace;
+      font-weight: 600;
+    }
+
+    /* Status Badges */
+    .badge {
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .badge-keep { background: var(--keep); color: white; }
+    .badge-cancel { background: var(--cancel); color: white; }
+    .badge-investigate { background: var(--investigate); color: white; }
+    .badge-dispute { background: var(--dispute); color: white; }
+
+    /* Table */
+    .section-content { padding: 0; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th, td {
+      padding: 0.75rem 1rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      background: var(--bg);
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    .service-name { font-weight: 600; }
+
+    .amount {
+      font-family: 'SF Mono', Monaco, monospace;
+      font-weight: 600;
+      text-align: right;
+    }
+
+    .frequency {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    /* Card Optimization */
+    .optimal-badge {
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 0.7rem;
+      font-weight: 700;
+    }
+
+    .optimal-ok {
+      background: #d4edda;
+      color: #155724;
+    }
+
+    .optimal-move {
+      background: #fff3cd;
+      color: #856404;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .optimal-ok { background: rgba(25, 135, 84, 0.2); color: #20c997; }
+      .optimal-move { background: rgba(255, 193, 7, 0.2); color: #ffc107; }
+    }
+
+    /* Status Select */
+    .status-select {
+      padding: 4px 8px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      background: var(--card-bg);
+      color: var(--text);
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    /* Notes Input */
+    .user-note {
+      width: 100%;
+      padding: 6px 8px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      background: var(--card-bg);
+      color: var(--text);
+      font-size: 0.85rem;
+      resize: none;
+    }
+
+    .user-note:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    /* Floating Action Button */
+    .floating-actions {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      z-index: 1000;
+    }
+
+    .floating-btn {
+      padding: 12px 20px;
+      border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+      display: none;
+    }
+
+    .floating-btn.visible { display: block; }
+
+    /* Privacy Mode */
+    body.privacy-mode .service-name {
+      filter: blur(6px);
+      user-select: none;
+    }
+
+    body.privacy-mode .service-name:hover {
+      filter: none;
+    }
+
+    /* Category Headers */
+    .category-row {
+      background: var(--bg);
+    }
+
+    .category-row td {
+      font-weight: 600;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-muted);
+    }
+
+    /* Row States */
+    tr[data-status="cancel"] {
+      background: rgba(220, 53, 69, 0.05);
+    }
+
+    tr[data-status="dispute"] {
+      background: rgba(111, 66, 193, 0.05);
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      body { padding: 1rem; }
+      .header-grid { grid-template-columns: 1fr; }
+      .header-stats { gap: 1rem; }
+      th, td { padding: 0.5rem; font-size: 0.85rem; }
+      .legend { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-grid">
+    <div>
+      <div class="header-stats">
+        <div class="stat">
+          <div class="stat-value" id="subscription-count">0</div>
+          <div class="stat-label">Subscriptions</div>
+        </div>
+        <div class="stat">
+          <div class="stat-value" id="monthly-spend">$0</div>
+          <div class="stat-label">Monthly Spend</div>
+        </div>
+        <div class="stat">
+          <div class="stat-value positive" id="potential-rewards">$0</div>
+          <div class="stat-label">Potential Annual Rewards</div>
+        </div>
+        <div class="stat">
+          <div class="stat-value warning" id="dispute-value">$0</div>
+          <div class="stat-label">To Dispute (<span id="dispute-count">0</span>)</div>
+        </div>
+      </div>
+      <p class="meta">Last updated: <span id="timestamp">DATE</span></p>
+    </div>
+    <div class="header-actions">
+      <button class="btn-secondary" onclick="togglePrivacy()">Hide Names</button>
+      <button class="btn-primary" onclick="exportDisputes()">Export Disputes</button>
+    </div>
+  </div>
+</header>
+
+<!-- CARD LEGEND - Customize per user's cards -->
+<div class="legend">
+  <div class="legend-title">Your Cards</div>
+  <!-- TEMPLATE: Add legend items for each card
+  <div class="legend-item">
+    <span class="card-badge card-1">XXXX</span>
+    <span>Card Name (reward info)</span>
+  </div>
+  -->
+</div>
+
+<!-- NEEDS DECISION Section -->
+<div class="section" id="section-investigate">
+  <div class="section-header" onclick="toggleSection(this)">
+    <span class="badge badge-investigate">Review</span>
+    <h2>Needs Decision</h2>
+    <span class="section-count"><span data-count="investigate">0</span> items</span>
+    <span class="section-amount" data-amount="investigate">$0/mo</span>
+  </div>
+  <div class="section-content">
+    <table>
+      <thead>
+        <tr>
+          <th>Service</th>
+          <th>Amount</th>
+          <th>Current Card</th>
+          <th>Optimal Card</th>
+          <th>Status</th>
+          <th>Notes</th>
+        </tr>
+      </thead>
+      <tbody id="investigate-body">
+        <!-- TEMPLATE: Subscription row
+        <tr data-status="investigate" data-monthly="XX.XX">
+          <td>
+            <strong class="service-name">Service Name</strong>
+            <div class="frequency">Monthly</div>
+          </td>
+          <td class="amount">$XX.XX</td>
+          <td><span class="card-badge card-1">XXXX</span></td>
+          <td><span class="optimal-badge optimal-ok">OK</span></td>
+          <td>
+            <select class="status-select" onchange="updateStatus(this)">
+              <option value="investigate" selected>Review</option>
+              <option value="keep">Keep</option>
+              <option value="cancel">Cancel</option>
+              <option value="dispute">Dispute</option>
+            </select>
+          </td>
+          <td><textarea class="user-note" rows="1" placeholder="Add note..." onchange="saveNotes()"></textarea></td>
+        </tr>
+        -->
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- KEEPING Section -->
+<div class="section" id="section-keep">
+  <div class="section-header" onclick="toggleSection(this)">
+    <span class="badge badge-keep">Keep</span>
+    <h2>Keeping</h2>
+    <span class="section-count"><span data-count="keep">0</span> items</span>
+    <span class="section-amount" data-amount="keep">$0/mo</span>
+  </div>
+  <div class="section-content">
+    <table>
+      <thead>
+        <tr>
+          <th>Service</th>
+          <th>Amount</th>
+          <th>Current Card</th>
+          <th>Optimal Card</th>
+          <th>Status</th>
+          <th>Notes</th>
+        </tr>
+      </thead>
+      <tbody id="keep-body">
+        <!-- Rows added here -->
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- CANCEL Section -->
+<div class="section" id="section-cancel">
+  <div class="section-header" onclick="toggleSection(this)">
+    <span class="badge badge-cancel">Cancel</span>
+    <h2>To Cancel</h2>
+    <span class="section-count"><span data-count="cancel">0</span> items</span>
+    <span class="section-amount" data-amount="cancel">$0/mo</span>
+  </div>
+  <div class="section-content">
+    <table>
+      <thead>
+        <tr>
+          <th>Service</th>
+          <th>Amount</th>
+          <th>Current Card</th>
+          <th>Status</th>
+          <th>Notes</th>
+        </tr>
+      </thead>
+      <tbody id="cancel-body">
+        <!-- Rows added here -->
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- DISPUTE Section -->
+<div class="section" id="section-dispute">
+  <div class="section-header" onclick="toggleSection(this)">
+    <span class="badge badge-dispute">Dispute</span>
+    <h2>To Dispute</h2>
+    <span class="section-count"><span data-count="dispute">0</span> items</span>
+    <span class="section-amount" data-amount="dispute">$0/mo</span>
+  </div>
+  <div class="section-content">
+    <table>
+      <thead>
+        <tr>
+          <th>Service</th>
+          <th>Amount</th>
+          <th>Card to Dispute</th>
+          <th>Status</th>
+          <th>Reason for Dispute</th>
+        </tr>
+      </thead>
+      <tbody id="dispute-body">
+        <!-- Rows added here -->
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="floating-actions">
+  <button class="floating-btn btn-danger" id="cancel-btn" onclick="copyCancellations()">Copy Cancellations</button>
+</div>
+
+<script>
+const STORAGE_KEY = 'spend-optimizer-data';
+
+function toggleSection(header) {
+  header.parentElement.classList.toggle('collapsed');
+}
+
+function togglePrivacy() {
+  document.body.classList.toggle('privacy-mode');
+  const btn = event.target;
+  btn.textContent = document.body.classList.contains('privacy-mode') ? 'Show Names' : 'Hide Names';
+}
+
+function updateStatus(select) {
+  const row = select.closest('tr');
+  const newStatus = select.value;
+  const oldStatus = row.dataset.status;
+
+  row.dataset.status = newStatus;
+
+  // Move row to appropriate section
+  const targetBody = document.getElementById(`${newStatus}-body`);
+  if (targetBody && !targetBody.contains(row)) {
+    targetBody.appendChild(row);
+  }
+
+  updateCounts();
+  saveState();
+}
+
+function updateCounts() {
+  const statuses = ['investigate', 'keep', 'cancel', 'dispute'];
+  let totalMonthly = 0;
+  let disputeTotal = 0;
+  let subscriptionCount = 0;
+
+  statuses.forEach(status => {
+    const rows = document.querySelectorAll(`tr[data-status="${status}"]`);
+    const count = rows.length;
+    let amount = 0;
+
+    rows.forEach(row => {
+      const monthly = parseFloat(row.dataset.monthly) || 0;
+      amount += monthly;
+      totalMonthly += monthly;
+      subscriptionCount++;
+
+      if (status === 'dispute') {
+        disputeTotal += monthly;
+      }
+    });
+
+    document.querySelectorAll(`[data-count="${status}"]`).forEach(el => {
+      el.textContent = count;
+    });
+
+    document.querySelectorAll(`[data-amount="${status}"]`).forEach(el => {
+      el.textContent = `$${amount.toLocaleString('en-US', {minimumFractionDigits: 0, maximumFractionDigits: 0})}/mo`;
+    });
+
+    // Show/hide empty sections
+    const section = document.getElementById(`section-${status}`);
+    if (section) {
+      section.classList.toggle('empty', count === 0);
+    }
+  });
+
+  // Update header stats
+  document.getElementById('subscription-count').textContent = subscriptionCount;
+  document.getElementById('monthly-spend').textContent = `$${totalMonthly.toLocaleString('en-US', {minimumFractionDigits: 0, maximumFractionDigits: 0})}`;
+  document.getElementById('dispute-count').textContent = document.querySelectorAll('tr[data-status="dispute"]').length;
+  document.getElementById('dispute-value').textContent = `$${disputeTotal.toLocaleString('en-US', {minimumFractionDigits: 0, maximumFractionDigits: 0})}`;
+
+  // Show/hide floating cancel button
+  const cancelCount = document.querySelectorAll('tr[data-status="cancel"]').length;
+  document.getElementById('cancel-btn').classList.toggle('visible', cancelCount > 0);
+}
+
+function saveNotes() {
+  saveState();
+}
+
+function saveState() {
+  const data = {
+    timestamp: new Date().toISOString(),
+    rows: []
+  };
+
+  document.querySelectorAll('tr[data-status]').forEach(row => {
+    const name = row.querySelector('.service-name')?.textContent || '';
+    const note = row.querySelector('.user-note')?.value || '';
+    const status = row.dataset.status;
+
+    if (name) {
+      data.rows.push({ name, note, status });
+    }
+  });
+
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+}
+
+function loadState() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (!saved) return;
+
+    const data = JSON.parse(saved);
+
+    data.rows.forEach(item => {
+      const row = Array.from(document.querySelectorAll('tr[data-status]'))
+        .find(r => r.querySelector('.service-name')?.textContent === item.name);
+
+      if (row) {
+        const note = row.querySelector('.user-note');
+        const select = row.querySelector('.status-select');
+
+        if (note) note.value = item.note;
+        if (select && item.status !== row.dataset.status) {
+          select.value = item.status;
+          updateStatus(select);
+        }
+      }
+    });
+  } catch (e) {
+    console.error('Failed to load saved state:', e);
+  }
+}
+
+function exportDisputes() {
+  const disputes = [];
+  document.querySelectorAll('tr[data-status="dispute"]').forEach(row => {
+    const name = row.querySelector('.service-name')?.textContent || '';
+    const amount = row.querySelector('.amount')?.textContent || '';
+    const card = row.querySelector('.card-badge')?.textContent || '';
+    const note = row.querySelector('.user-note')?.value || '';
+
+    disputes.push(`${name} (${amount}) on card ${card}${note ? ' - ' + note : ''}`);
+  });
+
+  if (disputes.length === 0) {
+    alert('No items marked for dispute');
+    return;
+  }
+
+  const text = `Disputes to file:\n\n${disputes.join('\n')}`;
+  navigator.clipboard.writeText(text).then(() => {
+    alert(`Copied ${disputes.length} dispute(s) to clipboard`);
+  });
+}
+
+function copyCancellations() {
+  const cancellations = [];
+  document.querySelectorAll('tr[data-status="cancel"]').forEach(row => {
+    const name = row.querySelector('.service-name')?.textContent || '';
+    const amount = row.querySelector('.amount')?.textContent || '';
+    cancellations.push(`${name} (${amount})`);
+  });
+
+  const text = `Cancel these: ${cancellations.join(', ')}`;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.getElementById('cancel-btn');
+    btn.textContent = 'Copied!';
+    setTimeout(() => {
+      btn.textContent = 'Copy Cancellations';
+    }, 1500);
+  });
+}
+
+// Initialize
+document.addEventListener('DOMContentLoaded', () => {
+  loadState();
+  updateCounts();
+  document.getElementById('timestamp').textContent = new Date().toLocaleDateString();
+});
+</script>
+
+</body>
+</html>

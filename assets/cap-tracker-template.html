@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Category Cap Tracker</title>
+  <style>
+    :root {
+      --bg: #f8f9fa;
+      --card-bg: #ffffff;
+      --text: #1a1a2e;
+      --text-muted: #6c757d;
+      --border: #dee2e6;
+      --success: #198754;
+      --warning: #fd7e14;
+      --danger: #dc3545;
+      --amex-gold: #b8860b;
+      --chase-blue: #0d6efd;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #1a1a2e;
+        --card-bg: #16213e;
+        --text: #e8e8e8;
+        --text-muted: #adb5bd;
+        --border: #2d3748;
+      }
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 2rem;
+      max-width: 900px;
+      margin: 0 auto;
+      line-height: 1.6;
+    }
+
+    header {
+      margin-bottom: 2rem;
+      padding-bottom: 1rem;
+      border-bottom: 2px solid var(--border);
+    }
+
+    h1 { font-size: 1.75rem; margin-bottom: 0.5rem; }
+
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    .card-section {
+      background: var(--card-bg);
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1.5rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .card-badge {
+      padding: 4px 12px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: white;
+    }
+
+    .card-badge.amex { background: var(--amex-gold); }
+    .card-badge.chase { background: var(--chase-blue); }
+
+    .card-meta {
+      margin-left: auto;
+      text-align: right;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .category-row {
+      margin-bottom: 1.25rem;
+    }
+
+    .category-label {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 0.5rem;
+      font-size: 0.9rem;
+    }
+
+    .category-name { font-weight: 600; }
+
+    .category-amount {
+      font-family: monospace;
+      color: var(--text-muted);
+    }
+
+    .progress-bar {
+      height: 24px;
+      background: var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 12px;
+      transition: width 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding-right: 8px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: white;
+      min-width: 40px;
+    }
+
+    .progress-fill.safe { background: var(--success); }
+    .progress-fill.warning { background: var(--warning); }
+    .progress-fill.danger { background: var(--danger); }
+
+    .alert {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      padding: 1rem;
+      border-radius: 8px;
+      margin-top: 1rem;
+      font-size: 0.9rem;
+    }
+
+    .alert-warning {
+      background: rgba(253, 126, 20, 0.1);
+      border-left: 4px solid var(--warning);
+    }
+
+    .alert-danger {
+      background: rgba(220, 53, 69, 0.1);
+      border-left: 4px solid var(--danger);
+    }
+
+    .alert-icon { font-size: 1.25rem; }
+
+    .projection {
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      margin-top: 0.5rem;
+    }
+
+    .overflow-suggestion {
+      background: var(--bg);
+      padding: 0.75rem 1rem;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      margin-top: 0.5rem;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .summary-card {
+      background: var(--card-bg);
+      padding: 1.25rem;
+      border-radius: 8px;
+      text-align: center;
+    }
+
+    .summary-value {
+      font-size: 1.75rem;
+      font-weight: 700;
+    }
+
+    .summary-value.success { color: var(--success); }
+    .summary-value.warning { color: var(--warning); }
+
+    .summary-label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .timeline {
+      margin-top: 2rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .timeline h3 {
+      font-size: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .timeline-item {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 0.75rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .timeline-date {
+      font-weight: 600;
+      min-width: 80px;
+    }
+
+    .timeline-event {
+      flex: 1;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      margin-top: 2rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Category Cap Tracker</h1>
+  <p class="subtitle">Track bonus category spending against annual limits</p>
+</header>
+
+<div class="summary-grid">
+  <div class="summary-card">
+    <div class="summary-value success" id="total-rewards">$0</div>
+    <div class="summary-label">YTD Bonus Rewards</div>
+  </div>
+  <div class="summary-card">
+    <div class="summary-value" id="remaining-cap">$0</div>
+    <div class="summary-label">Remaining Cap Space</div>
+  </div>
+  <div class="summary-card">
+    <div class="summary-value warning" id="months-left">0</div>
+    <div class="summary-label">Months Until Reset</div>
+  </div>
+</div>
+
+<!-- AMEX BUSINESS GOLD SECTION -->
+<div class="card-section">
+  <div class="card-header">
+    <span class="card-badge amex">AMEX</span>
+    <h2>Business Gold</h2>
+    <div class="card-meta">
+      <div>$150,000/category cap</div>
+      <div>Resets: Jan 1</div>
+    </div>
+  </div>
+
+  <!-- TEMPLATE: Category row
+  <div class="category-row">
+    <div class="category-label">
+      <span class="category-name">Advertising</span>
+      <span class="category-amount">$87,500 / $150,000</span>
+    </div>
+    <div class="progress-bar">
+      <div class="progress-fill warning" style="width: 58%">58%</div>
+    </div>
+    <div class="projection">At current pace: hits cap in ~2.5 months</div>
+  </div>
+  -->
+
+  <!-- TEMPLATE: Alert when approaching cap
+  <div class="alert alert-warning">
+    <span class="alert-icon">⚠️</span>
+    <div>
+      <strong>Advertising approaching cap</strong>
+      <div class="overflow-suggestion">
+        → When cap is hit, move to Chase Ink Preferred (3x) or Ramp (1.5%)
+      </div>
+    </div>
+  </div>
+  -->
+</div>
+
+<!-- CHASE INK SECTION -->
+<div class="card-section">
+  <div class="card-header">
+    <span class="card-badge chase">CHASE</span>
+    <h2>Ink Business Preferred</h2>
+    <div class="card-meta">
+      <div>$150,000 combined cap</div>
+      <div>Resets: [Anniversary]</div>
+    </div>
+  </div>
+
+  <!-- Add category rows here -->
+</div>
+
+<!-- PROJECTION TIMELINE -->
+<div class="card-section">
+  <div class="timeline">
+    <h3>Projected Cap Events</h3>
+
+    <!-- TEMPLATE: Timeline item
+    <div class="timeline-item">
+      <span class="timeline-date">Mar 15</span>
+      <span class="timeline-event">Amex Gold Advertising cap (75% warning)</span>
+    </div>
+    <div class="timeline-item">
+      <span class="timeline-date">Apr 20</span>
+      <span class="timeline-event">Amex Gold Advertising cap HIT - switch to Chase Ink</span>
+    </div>
+    -->
+  </div>
+</div>
+
+<footer>
+  <p>Category Cap Tracker - Spend Optimizer</p>
+  <p>Last updated: <span id="timestamp">DATE</span></p>
+</footer>
+
+<script>
+// Calculate months until Jan 1 (Amex reset)
+function monthsUntilReset() {
+  const now = new Date();
+  const nextJan = new Date(now.getFullYear() + 1, 0, 1);
+  if (now.getMonth() === 0) {
+    // If we're in January, reset is 12 months away
+    return 12 - now.getDate() / 31;
+  }
+  const months = (nextJan - now) / (1000 * 60 * 60 * 24 * 30);
+  return Math.round(months * 10) / 10;
+}
+
+// Update timestamp
+document.getElementById('timestamp').textContent = new Date().toLocaleDateString();
+document.getElementById('months-left').textContent = monthsUntilReset().toFixed(1);
+</script>
+
+</body>
+</html>
