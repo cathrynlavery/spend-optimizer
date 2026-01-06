@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Subscription Audit</title>
+  <style>
+    :root {
+      --bg: #fff;
+      --text: #222;
+      --muted: #666;
+      --border: #e5e5e5;
+      --accent: #6366f1;
+      --pending: #fef3c7;
+      --pending-border: #f59e0b;
+      --cancelled: #f3f4f6;
+      --investigate: #8b5cf6;
+      --keep: #10b981;
+      --dispute: #ef4444;
+      --wrong-card: #fef2f2;
+    }
+    body {
+      max-width: 1100px;
+      margin: 40px auto;
+      padding: 0 20px;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .share-card {
+      padding: 2rem 0;
+      margin: 0 0 2rem 0;
+      border-bottom: 2px dashed var(--accent);
+    }
+    .share-card .scope {
+      font-size: 0.9rem;
+      color: var(--accent);
+      margin-bottom: 0.5rem;
+      font-weight: 500;
+    }
+    .share-card h1 {
+      font-size: 2.5rem;
+      font-weight: 800;
+      margin: 0.5rem 0;
+      letter-spacing: -1px;
+    }
+    .share-card h1 .sub {
+      font-size: 1.1rem;
+      font-weight: 500;
+      color: var(--muted);
+    }
+    .share-card .timestamp {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 0.75rem;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 1rem;
+      margin: 1.5rem 0;
+    }
+    .summary-card {
+      background: #f9fafb;
+      padding: 1rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    .summary-card h3 {
+      margin: 0 0 0.25rem 0;
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--muted);
+    }
+    .summary-card .value {
+      font-size: 1.5rem;
+      font-weight: 700;
+    }
+    .summary-card .value.green { color: var(--keep); }
+    .summary-card .value.orange { color: var(--pending-border); }
+    .summary-card .value.red { color: var(--dispute); }
+
+    .section { margin: 2.5rem 0; }
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 2px solid var(--border);
+    }
+    .section-header h2 { margin: 0; font-size: 1.1rem; font-weight: 600; }
+    .section-count {
+      margin-left: auto;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    .badge {
+      padding: 5px 12px;
+      border-radius: 6px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .badge-review { background: #ede9fe; color: #7c3aed; }
+    .badge-keep { background: #d1fae5; color: #059669; }
+    .badge-cancelled { background: #f3f4f6; color: #6b7280; }
+
+    table { border-collapse: collapse; width: 100%; font-size: 0.85rem; }
+    td, th { border: 1px solid var(--border); padding: 10px 12px; text-align: left; vertical-align: top; }
+    th { background: #f9fafb; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted); }
+    .amount { font-family: 'SF Mono', Monaco, monospace; text-align: right; }
+
+    tr.keep td:first-child { border-left: 3px solid var(--keep); }
+    tr.investigate td:first-child { border-left: 3px solid var(--investigate); }
+    tr.cancelled td:first-child { border-left: 3px solid #9ca3af; }
+    tr.cancelled { background: var(--cancelled); color: var(--muted); }
+
+    .category-header {
+      background: #f3f4f6;
+      font-weight: 600;
+      color: var(--muted);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .category-header td { border-left: none !important; }
+
+    .card-badge {
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.65rem;
+      font-weight: 700;
+      font-family: monospace;
+    }
+    .card-amex { background: #2563eb; color: white; }
+    .card-chase { background: #059669; color: white; }
+    .card-match { color: var(--keep); font-weight: 600; }
+    .card-wrong { color: var(--dispute); font-weight: 700; }
+
+    .status-badge {
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-size: 0.7rem;
+      font-weight: 600;
+    }
+    .status-keep { background: #d1fae5; color: #059669; }
+    .status-review { background: #ede9fe; color: #7c3aed; }
+    .status-cancel { background: #fee2e2; color: #dc2626; }
+
+    .note-field {
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-style: italic;
+    }
+
+    .service-name { font-weight: 600; }
+    .freq { font-size: 0.75rem; color: var(--muted); display: block; margin-top: 2px; }
+  </style>
+</head>
+<body>
+
+<div class="share-card">
+  <p class="scope">24 subscriptions found · 6 months analyzed · Card optimization included</p>
+  <h1>$2,847/yr saved <span class="sub">($237/mo)</span></h1>
+  <p class="timestamp">Audit completed January 2026</p>
+</div>
+
+<div class="summary-grid">
+  <div class="summary-card">
+    <h3>Monthly Spend</h3>
+    <div class="value">$1,847</div>
+  </div>
+  <div class="summary-card">
+    <h3>Cancelled</h3>
+    <div class="value green">$237/mo</div>
+  </div>
+  <div class="summary-card">
+    <h3>Needs Review</h3>
+    <div class="value orange">8 items</div>
+  </div>
+  <div class="summary-card">
+    <h3>Wrong Card</h3>
+    <div class="value red">6 items</div>
+  </div>
+</div>
+
+<!-- NEEDS REVIEW -->
+<div class="section">
+  <div class="section-header">
+    <span class="badge badge-review">Review</span>
+    <h2>Needs Decision</h2>
+    <span class="section-count">8 items · $342/mo</span>
+  </div>
+  <table>
+    <tr>
+      <th>Service</th>
+      <th>Monthly</th>
+      <th>Annual</th>
+      <th>Current Card</th>
+      <th>Optimal Card</th>
+      <th>Status</th>
+      <th>Notes</th>
+    </tr>
+    <tr class="category-header"><td colspan="7">AI Tools - Potential Overlap</td></tr>
+    <tr class="investigate">
+      <td><span class="service-name">AI Assistant Pro</span><span class="freq">Monthly</span></td>
+      <td class="amount">$20</td>
+      <td class="amount">$240</td>
+      <td><span class="card-badge card-chase">Chase</span></td>
+      <td><span class="card-badge card-amex">Amex</span> <span class="card-wrong">MOVE</span></td>
+      <td><span class="status-badge status-review">Review</span></td>
+      <td class="note-field">Overlap with other AI tools?</td>
+    </tr>
+    <tr class="investigate">
+      <td><span class="service-name">Code Copilot</span><span class="freq">Monthly</span></td>
+      <td class="amount">$19</td>
+      <td class="amount">$228</td>
+      <td><span class="card-badge card-amex">Amex</span></td>
+      <td><span class="card-badge card-amex">Amex</span> <span class="card-match">OK</span></td>
+      <td><span class="status-badge status-review">Review</span></td>
+      <td class="note-field">Still using daily?</td>
+    </tr>
+    <tr class="category-header"><td colspan="7">Marketing Tools</td></tr>
+    <tr class="investigate">
+      <td><span class="service-name">Email Platform</span><span class="freq">Monthly</span></td>
+      <td class="amount">$149</td>
+      <td class="amount">$1,788</td>
+      <td><span class="card-badge card-chase">Chase</span></td>
+      <td><span class="card-badge card-amex">Amex</span> <span class="card-wrong">MOVE</span></td>
+      <td><span class="status-badge status-review">Review</span></td>
+      <td class="note-field">Price increased from $99</td>
+    </tr>
+    <tr class="investigate">
+      <td><span class="service-name">Analytics Tool</span><span class="freq">Monthly</span></td>
+      <td class="amount">$79</td>
+      <td class="amount">$948</td>
+      <td><span class="card-badge card-amex">Amex</span></td>
+      <td><span class="card-badge card-amex">Amex</span> <span class="card-match">OK</span></td>
+      <td><span class="status-badge status-review">Review</span></td>
+      <td class="note-field">Compare to free alternatives</td>
+    </tr>
+    <tr class="category-header"><td colspan="7">Productivity</td></tr>
+    <tr class="investigate">
+      <td><span class="service-name">Project Manager</span><span class="freq">Monthly</span></td>
+      <td class="amount">$25</td>
+      <td class="amount">$300</td>
+      <td><span class="card-badge card-chase">Chase</span></td>
+      <td><span class="card-badge card-amex">Amex</span> <span class="card-wrong">MOVE</span></td>
+      <td><span class="status-badge status-review">Review</span></td>
+      <td class="note-field">Team still using?</td>
+    </tr>
+    <tr class="investigate">
+      <td><span class="service-name">Notes App Pro</span><span class="freq">Annual</span></td>
+      <td class="amount">$8</td>
+      <td class="amount">$96</td>
+      <td><span class="card-badge card-amex">Amex</span></td>
+      <td><span class="card-badge card-amex">Amex</span> <span class="card-match">OK</span></td>
+      <td><span class="status-badge status-review">Review</span></td>
+      <td class="note-field">Renews March 15</td>
+    </tr>
+    <tr class="investigate">
+      <td><span class="service-name">Design Tool</span><span class="freq">Monthly</span></td>
+      <td class="amount">$15</td>
+      <td class="amount">$180</td>
+      <td><span class="card-badge card-chase">Chase</span></td>
+      <td><span class="card-badge card-amex">Amex</span> <span class="card-wrong">MOVE</span></td>
+      <td><span class="status-badge status-review">Review</span></td>
+      <td class="note-field">Haven't used in 2 months</td>
+    </tr>
+    <tr class="investigate">
+      <td><span class="service-name">Cloud Storage</span><span class="freq">Monthly</span></td>
+      <td class="amount">$10</td>
+      <td class="amount">$120</td>
+      <td><span class="card-badge card-chase">Chase</span></td>
+      <td><span class="card-badge card-amex">Amex</span> <span class="card-wrong">MOVE</span></td>
+      <td><span class="status-badge status-review">Review</span></td>
+      <td class="note-field">Duplicate of other storage?</td>
+    </tr>
+  </table>
+</div>
+
+<!-- KEEPING -->
+<div class="section">
+  <div class="section-header">
+    <span class="badge badge-keep">Keep</span>
+    <h2>Keeping</h2>
+    <span class="section-count">10 items · $1,273/mo</span>
+  </div>
+  <table>
+    <tr>
+      <th>Service</th>
+      <th>Monthly</th>
+      <th>Annual</th>
+      <th>Current Card</th>
+      <th>Optimal Card</th>
+      <th>Status</th>
+      <th>Notes</th>
+    </tr>
+    <tr class="category-header"><td colspan="7">Business Critical</td></tr>
+    <tr class="keep">
+      <td><span class="service-name">Business Email</span><span class="freq">Monthly</span></td>
+      <td class="amount">$18</td>
+      <td class="amount">$216</td>
+      <td><span class="card-badge card-amex">Amex</span></td>
+      <td><span class="card-badge card-amex">Amex</span> <span class="card-match">OK</span></td>
+      <td><span class="status-badge status-keep">Keep</span></td>
+      <td class="note-field">Core infrastructure</td>
+    </tr>
+    <tr class="keep">
+      <td><span class="service-name">CRM Platform</span><span class="freq">Monthly</span></td>
+      <td class="amount">$300</td>
+      <td class="amount">$3,600</td>
+      <td><span class="card-badge card-amex">Amex</span></td>
+      <td><span class="card-badge card-amex">Amex</span> <span class="card-match">OK</span></td>
+      <td><span class="status-badge status-keep">Keep</span></td>
+      <td class="note-field">Revenue generating</td>
+    </tr>
+    <tr class="keep">
+      <td><span class="service-name">Accounting Software</span><span class="freq">Monthly</span></td>
+      <td class="amount">$55</td>
+      <td class="amount">$660</td>
+      <td><span class="card-badge card-amex">Amex</span></td>
+      <td><span class="card-badge card-amex">Amex</span> <span class="card-match">OK</span></td>
+      <td><span class="status-badge status-keep">Keep</span></td>
+      <td class="note-field">Essential for taxes</td>
+    </tr>
+    <tr class="category-header"><td colspan="7">Infrastructure</td></tr>
+    <tr class="keep">
+      <td><span class="service-name">Web Hosting</span><span class="freq">Monthly</span></td>
+      <td class="amount">$20</td>
+      <td class="amount">$240</td>
+      <td><span class="card-badge card-amex">Amex</span></td>
+      <td><span class="card-badge card-amex">Amex</span> <span class="card-match">OK</span></td>
+      <td><span class="status-badge status-keep">Keep</span></td>
+      <td class="note-field">Main website</td>
+    </tr>
+    <tr class="keep">
+      <td><span class="service-name">Domain Registrar</span><span class="freq">Annual</span></td>
+      <td class="amount">$15</td>
+      <td class="amount">$180</td>
+      <td><span class="card-badge card-amex">Amex</span></td>
+      <td><span class="card-badge card-amex">Amex</span> <span class="card-match">OK</span></td>
+      <td><span class="status-badge status-keep">Keep</span></td>
+      <td class="note-field">12 domains</td>
+    </tr>
+    <tr class="keep">
+      <td><span class="service-name">CDN Service</span><span class="freq">Monthly</span></td>
+      <td class="amount">$25</td>
+      <td class="amount">$300</td>
+      <td><span class="card-badge card-amex">Amex</span></td>
+      <td><span class="card-badge card-amex">Amex</span> <span class="card-match">OK</span></td>
+      <td><span class="status-badge status-keep">Keep</span></td>
+      <td class="note-field">Security + speed</td>
+    </tr>
+    <tr class="category-header"><td colspan="7">Advertising</td></tr>
+    <tr class="keep">
+      <td><span class="service-name">Ad Platform #1</span><span class="freq">Monthly</span></td>
+      <td class="amount">$500</td>
+      <td class="amount">$6,000</td>
+      <td><span class="card-badge card-amex">Amex</span></td>
+      <td><span class="card-badge card-amex">Amex</span> <span class="card-match">OK</span></td>
+      <td><span class="status-badge status-keep">Keep</span></td>
+      <td class="note-field">4x points - good</td>
+    </tr>
+    <tr class="keep">
+      <td><span class="service-name">Ad Platform #2</span><span class="freq">Monthly</span></td>
+      <td class="amount">$300</td>
+      <td class="amount">$3,600</td>
+      <td><span class="card-badge card-chase">Chase</span></td>
+      <td><span class="card-badge card-amex">Amex</span> <span class="card-wrong">MOVE</span></td>
+      <td><span class="status-badge status-keep">Keep</span></td>
+      <td class="note-field">Move to Amex for 4x</td>
+    </tr>
+    <tr class="keep">
+      <td><span class="service-name">Internet Service</span><span class="freq">Monthly</span></td>
+      <td class="amount">$80</td>
+      <td class="amount">$960</td>
+      <td><span class="card-badge card-amex">Amex</span></td>
+      <td><span class="card-badge card-chase">Chase</span> <span class="card-wrong">MOVE</span></td>
+      <td><span class="status-badge status-keep">Keep</span></td>
+      <td class="note-field">Move to Chase for 3x telecom</td>
+    </tr>
+    <tr class="keep">
+      <td><span class="service-name">Password Manager</span><span class="freq">Annual</span></td>
+      <td class="amount">$5</td>
+      <td class="amount">$60</td>
+      <td><span class="card-badge card-amex">Amex</span></td>
+      <td><span class="card-badge card-amex">Amex</span> <span class="card-match">OK</span></td>
+      <td><span class="status-badge status-keep">Keep</span></td>
+      <td class="note-field">Security essential</td>
+    </tr>
+  </table>
+</div>
+
+<!-- LIKELY CANCELLED -->
+<div class="section">
+  <div class="section-header">
+    <span class="badge badge-cancelled">Done</span>
+    <h2>Likely Cancelled</h2>
+    <span class="section-count">6 items · $237/mo saved</span>
+  </div>
+  <table>
+    <tr>
+      <th>Service</th>
+      <th>Was Paying</th>
+      <th>Last Charge</th>
+      <th>Card</th>
+      <th>Status</th>
+      <th>Notes</th>
+    </tr>
+    <tr class="cancelled">
+      <td><span class="service-name">Streaming Service</span></td>
+      <td class="amount">$23/mo</td>
+      <td>Jul 2025</td>
+      <td><span class="card-badge card-chase">Chase</span></td>
+      <td><span class="status-badge" style="background:#f3f4f6;color:#6b7280;">Cancelled</span></td>
+      <td class="note-field">Wasn't watching</td>
+    </tr>
+    <tr class="cancelled">
+      <td><span class="service-name">Fitness App</span></td>
+      <td class="amount">$15/mo</td>
+      <td>Aug 2025</td>
+      <td><span class="card-badge card-amex">Amex</span></td>
+      <td><span class="status-badge" style="background:#f3f4f6;color:#6b7280;">Cancelled</span></td>
+      <td class="note-field">Never used</td>
+    </tr>
+    <tr class="cancelled">
+      <td><span class="service-name">News Subscription</span></td>
+      <td class="amount">$17/mo</td>
+      <td>Jun 2025</td>
+      <td><span class="card-badge card-chase">Chase</span></td>
+      <td><span class="status-badge" style="background:#f3f4f6;color:#6b7280;">Cancelled</span></td>
+      <td class="note-field">Free alternatives exist</td>
+    </tr>
+    <tr class="cancelled">
+      <td><span class="service-name">Video Tool</span></td>
+      <td class="amount">$29/mo</td>
+      <td>Jul 2025</td>
+      <td><span class="card-badge card-amex">Amex</span></td>
+      <td><span class="status-badge" style="background:#f3f4f6;color:#6b7280;">Cancelled</span></td>
+      <td class="note-field">Project ended</td>
+    </tr>
+    <tr class="cancelled">
+      <td><span class="service-name">Database Service</span></td>
+      <td class="amount">$50/mo</td>
+      <td>Sep 2025</td>
+      <td><span class="card-badge card-amex">Amex</span></td>
+      <td><span class="status-badge" style="background:#f3f4f6;color:#6b7280;">Cancelled</span></td>
+      <td class="note-field">Migrated to cheaper option</td>
+    </tr>
+    <tr class="cancelled">
+      <td><span class="service-name">SEO Tool</span></td>
+      <td class="amount">$103/mo</td>
+      <td>Jul 2025</td>
+      <td><span class="card-badge card-chase">Chase</span></td>
+      <td><span class="status-badge" style="background:#f3f4f6;color:#6b7280;">Cancelled</span></td>
+      <td class="note-field">ROI wasn't there</td>
+    </tr>
+  </table>
+</div>
+
+</body>
+</html>

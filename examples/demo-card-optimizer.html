@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Card Optimization</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --card-bg: #ffffff;
+      --text: #1a1a2e;
+      --text-muted: #6c757d;
+      --border: #e9ecef;
+      --success: #198754;
+      --warning: #fd7e14;
+      --amex: #006fcf;
+      --chase: #0d6efd;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #f8f9fa;
+      color: var(--text);
+      padding: 2rem;
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 700px;
+      margin: 0 auto;
+      background: var(--card-bg);
+      border-radius: 16px;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+      overflow: hidden;
+    }
+
+    .header {
+      padding: 2rem;
+      text-align: center;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header h1 {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 1rem;
+    }
+
+    .rewards {
+      font-size: 3.5rem;
+      font-weight: 800;
+      color: var(--success);
+      line-height: 1.1;
+    }
+
+    .rewards-sub {
+      font-size: 1.25rem;
+      color: var(--text-muted);
+      margin-top: 0.5rem;
+    }
+
+    .stats {
+      display: flex;
+      justify-content: center;
+      gap: 2rem;
+      margin-top: 1.5rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .stat {
+      text-align: center;
+    }
+
+    .stat-value {
+      font-size: 1.5rem;
+      font-weight: 700;
+    }
+
+    .stat-value.move { color: var(--warning); }
+    .stat-value.free { color: var(--success); }
+
+    .stat-label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .section {
+      padding: 1.5rem 2rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section:last-child {
+      border-bottom: none;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .badge {
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .badge-free { background: #d1fae5; color: #047857; }
+    .badge-move { background: #fef3c7; color: #b45309; }
+    .badge-optimize { background: #dbeafe; color: #1d4ed8; }
+
+    .section-title {
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
+    .section-amount {
+      margin-left: auto;
+      font-family: 'SF Mono', Monaco, monospace;
+      font-weight: 600;
+      color: var(--success);
+    }
+
+    .item {
+      display: flex;
+      align-items: center;
+      padding: 0.75rem 0;
+      border-bottom: 1px solid var(--border);
+      gap: 0.75rem;
+    }
+
+    .item:last-child {
+      border-bottom: none;
+    }
+
+    .item-name {
+      font-weight: 600;
+      flex: 1;
+    }
+
+    .item-detail {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .item-amount {
+      font-family: 'SF Mono', Monaco, monospace;
+      font-weight: 600;
+      min-width: 80px;
+      text-align: right;
+      color: var(--success);
+    }
+
+    .card-badge {
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: white;
+    }
+
+    .card-amex { background: var(--amex); }
+    .card-chase { background: var(--chase); }
+
+    .arrow {
+      color: var(--text-muted);
+      font-size: 1.2rem;
+    }
+
+    .highlight {
+      background: #fef3c7;
+      border-radius: 4px;
+      padding: 0.75rem 1rem;
+      margin-top: 1rem;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .footer {
+      padding: 1rem 2rem;
+      background: #f8f9fa;
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <h1>Card Optimization</h1>
+    <div class="rewards">$4,280/yr</div>
+    <div class="rewards-sub">in rewards you're missing</div>
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-value move">14</div>
+        <div class="stat-label">Move to better card</div>
+      </div>
+      <div class="stat">
+        <div class="stat-value free">6</div>
+        <div class="stat-label">Free with your card</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-header">
+      <span class="badge badge-free">Free</span>
+      <span class="section-title">You're paying for these but they're free</span>
+      <span class="section-amount">+$612/yr</span>
+    </div>
+    <div class="item">
+      <span class="item-name">Disney+ Bundle</span>
+      <span class="item-detail">$13.99/mo → Free on Amex</span>
+      <span class="item-amount">+$168</span>
+    </div>
+    <div class="item">
+      <span class="item-name">Uber One</span>
+      <span class="item-detail">$9.99/mo → Free on Amex</span>
+      <span class="item-amount">+$120</span>
+    </div>
+    <div class="item">
+      <span class="item-name">DoorDash DashPass</span>
+      <span class="item-detail">$9.99/mo → Free on Chase</span>
+      <span class="item-amount">+$120</span>
+    </div>
+    <div class="item">
+      <span class="item-name">Audible</span>
+      <span class="item-detail">$14.95/mo → Free on Amex</span>
+      <span class="item-amount">+$84</span>
+    </div>
+    <div class="item">
+      <span class="item-name">+ 2 more services</span>
+      <span class="item-detail"></span>
+      <span class="item-amount">+$120</span>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-header">
+      <span class="badge badge-move">Move</span>
+      <span class="section-title">Wrong card → Right card</span>
+      <span class="section-amount">+$3,668/yr</span>
+    </div>
+    <div class="item">
+      <span class="card-badge card-chase">Chase</span>
+      <span class="arrow">→</span>
+      <span class="card-badge card-amex">Amex</span>
+      <span class="item-name">Ad Spend</span>
+      <span class="item-detail">1x → 4x points</span>
+      <span class="item-amount">+$2,400</span>
+    </div>
+    <div class="item">
+      <span class="card-badge card-chase">Chase</span>
+      <span class="arrow">→</span>
+      <span class="card-badge card-amex">Amex</span>
+      <span class="item-name">Software/SaaS</span>
+      <span class="item-detail">1x → 4x points</span>
+      <span class="item-amount">+$840</span>
+    </div>
+    <div class="item">
+      <span class="card-badge card-amex">Amex</span>
+      <span class="arrow">→</span>
+      <span class="card-badge card-chase">Chase</span>
+      <span class="item-name">Internet/Phone</span>
+      <span class="item-detail">1x → 3x points</span>
+      <span class="item-amount">+$180</span>
+    </div>
+    <div class="item">
+      <span class="item-name">+ 11 more charges</span>
+      <span class="item-detail"></span>
+      <span class="item-amount">+$248</span>
+    </div>
+
+    <div class="highlight">
+      <span>⚠️</span>
+      <span>You'll hit your Amex ad spend cap in ~3 months. Move overflow to Chase Ink (3x).</span>
+    </div>
+  </div>
+
+  <div class="footer">
+    Analyzed 4 cards · 847 transactions · January 2026
+  </div>
+</div>
+
+</body>
+</html>
