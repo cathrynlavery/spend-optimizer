@@ -94,6 +94,11 @@ The skill automatically flags when you're paying for services covered by card cr
 
 See `references/credit-cards.md` for the full list (last verified December 15, 2026). Card credits change often, so check the issuer before acting on one.
 
+### Want one of these cards?
+
+- [Amex Gold](https://www.littlemight.com/recommend/amexgold) (my referral link)
+- [Amex Platinum](https://www.littlemight.com/recommend/platinum) (my referral link)
+
 ## Included References
 
 - `references/credit-cards.md` - 30+ business cards with reward structures AND statement credits
