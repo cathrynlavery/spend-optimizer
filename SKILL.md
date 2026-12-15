@@ -58,10 +58,10 @@ Read all CSVs and identify:
 - Check [credit-cards.md](references/credit-cards.md) Statement Credits section
 - Flag any service the user is paying for that's covered by a card credit they have
 - Examples:
-  - Paying for Disney+ on Chase → Should be on Amex Platinum (free $7/mo credit)
+  - Paying for Disney+ on Chase → Should be on Amex Platinum ($25/mo digital entertainment credit)
   - Paying for Uber on random card → Should be on Amex Platinum ($15/mo) or Amex Gold ($10/mo)
-  - Paying for DoorDash → Should be on Chase Sapphire Reserve (free DashPass + $5/mo)
-  - Paying for Adobe → Should be on Amex Business Platinum ($150/yr credit)
+  - Paying for DoorDash → Should be on Chase Sapphire Reserve (free DashPass + up to $35/mo in promos)
+  - Paying for Adobe → Should be on Amex Business Platinum ($250/yr credit after $600 Adobe spend)
   - Paying for cell phone bill → Should be on Amex Business Platinum ($10/mo wireless credit)
 
 ### Step 4: Categorize with User
@@ -134,32 +134,32 @@ When user is ready to act:
 
 **Advertising/Marketing:**
 - Facebook, Google, TikTok, Pinterest, LinkedIn ads
-- Best cards: Amex Business Gold (4x), Chase Ink (3x)
+- Best cards: Amex Business Gold (4x, top 2 categories), Chase Sapphire Reserve for Business (3x social/search), Chase Ink Preferred (3x)
 
 **Software/SaaS:**
 - Shopify, Notion, Adobe, cloud services
-- Best cards: Amex Business Gold (4x), Amex Business Platinum (1.5x on $5K+)
+- Best cards: Amex Business Gold (4x, top 2 categories), Amex Business Platinum (2x on software/cloud and on $5K+ purchases)
 
 **Shipping:**
 - ShipBob, UPS, FedEx, USPS
-- Best cards: Amex Business Gold (4x), Chase Ink (3x)
+- Best cards: Chase Ink Preferred (3x), Amex Business Platinum (2x). Amex Business Gold no longer earns 4x on shipping.
 
 **Travel:**
 - Flights, hotels, car rentals
-- Best cards: Chase Sapphire Reserve (3-10x), Amex Platinum (5x)
+- Best cards: Capital One Venture X (10x hotels/cars via portal), Chase Sapphire Reserve (8x Chase Travel, 4x direct), Amex Platinum (5x flights)
 
 **Dining:**
 - Restaurants, food delivery
-- Best cards: Chase Sapphire Reserve (3x), Amex Gold (4x)
+- Best cards: Amex Gold (4x, up to $50K/yr), Chase Sapphire Reserve (3x)
 
 **Internet/Phone:**
 - ISP, cell phone, cable
-- Best cards: Chase Ink Preferred (3x)
+- Best cards: Chase Ink Business Cash (5%, $25K cap), Chase Ink Preferred (3x)
 
 ### Category Caps
 
 Many cards have annual caps on bonus categories:
-- Amex Business Gold: $150K per category at 4x
+- Amex Business Gold: $150K combined across the top 2 categories at 4x
 - Chase Ink: $150K combined at 3x
 
 Track spending against caps and recommend overflow cards.
@@ -209,25 +209,31 @@ Always check if user is paying for any of these on the wrong card:
 
 | If paying for... | Move to this card | Credit value |
 |------------------|-------------------|--------------|
-| Disney+, Hulu, ESPN+ | Amex Platinum | $7/mo FREE |
-| Peacock | Amex Platinum | $7/mo FREE |
-| Audible | Amex Platinum | $7/mo FREE |
-| NYTimes | Amex Platinum | $7/mo FREE |
-| Apple TV+ | Amex Platinum | $6.99/mo FREE |
-| Walmart+ | Amex Platinum | $12.95/mo FREE |
-| Uber/Uber Eats | Amex Platinum | $15/mo FREE |
-| Uber/Uber Eats | Amex Gold | $10/mo FREE |
-| Grubhub/Seamless | Amex Gold | $10/mo FREE |
-| DoorDash | Chase Sapphire Reserve | $5/mo + DashPass FREE |
-| DoorDash | Capital One Venture X | $10/mo FREE |
-| Instacart | Chase Sapphire Reserve | Instacart+ FREE |
-| Adobe Creative Cloud | Amex Business Platinum | $150/yr credit |
-| Dell purchases | Amex Business Platinum | $400/yr credit |
-| Indeed job posts | Amex Business Platinum | $360/yr credit |
+| Disney+, Hulu, ESPN, Peacock, Paramount+, NYTimes, WSJ, YouTube Premium/TV | Amex Platinum | $25/mo credit (shared, enroll) |
+| Walmart+ | Amex Platinum or Business Gold | $12.95/mo FREE |
+| Uber/Uber Eats | Amex Platinum | $15/mo ($35 in Dec) |
+| Uber One | Amex Platinum | $120/yr FREE |
+| Uber/Uber Eats | Amex Gold | $10/mo |
+| Grubhub/Seamless, Five Guys, Cheesecake Factory | Amex Gold | $10/mo dining credit |
+| Resy restaurants | Amex Platinum / Amex Gold | $100/qtr / $50 semi-annual |
+| lululemon | Amex Platinum | $75/qtr |
+| Equinox | Amex Platinum | $300/yr |
+| ChatGPT Business | Amex Business Platinum or Business Gold | $300/yr credit |
+| Adobe | Amex Business Platinum | $250/yr after $600 Adobe spend |
+| Dell purchases | Amex Business Platinum | $150/yr + $1,000 after $5K Dell spend |
+| Indeed job posts | Amex Business Platinum | $90/qtr ($360/yr) |
 | Cell phone bill | Amex Business Platinum | $10/mo credit |
-| Clear | Amex Platinum | $199/yr FREE |
-| Equinox/SoulCycle | Amex Platinum | $25/mo credit |
-| Global Entry/PreCheck | Multiple cards | $100 credit |
+| CLEAR+ | Amex Platinum / Business Platinum | $219/yr FREE |
+| DoorDash | Chase Sapphire Reserve | Up to $35/mo promos + DashPass |
+| Lyft | Chase Sapphire Reserve | $10/mo + 5x points |
+| StubHub | Chase Sapphire Reserve | $150 semi-annual |
+| Peloton | Chase Sapphire Reserve | $10/mo |
+| Apple TV + Apple Music | Chase Sapphire Reserve | Complimentary |
+| Google Workspace | Chase Sapphire Reserve for Business | $200/yr |
+| Instacart | Chase Ink Business Cash / Unlimited | $20/mo (with Instacart+) |
+| Global Entry/PreCheck | Multiple cards | $120 every 4 years |
+
+Credits change often. Check `references/credit-cards.md` (last verified December 15, 2026) and the issuer's site before telling the user to move a charge.
 
 **Report format for missed credits:**
 

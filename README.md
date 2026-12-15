@@ -6,7 +6,7 @@ Audit subscriptions and optimize credit card rewards in one workflow. Analyzes y
 
 1. **Finds subscriptions** - Scans months of transactions to identify recurring charges
 2. **Optimizes card placement** - Shows which card each charge is on vs. which card maximizes rewards
-3. **Flags missed credits** - Alerts you when you're paying for something that's FREE on another card (e.g., Disney+ on Amex Platinum, DoorDash on Sapphire Reserve)
+3. **Flags missed credits** - Alerts you when you're paying for something that's FREE on another card (e.g., Disney+ on Amex Platinum, DoorDash or StubHub on Sapphire Reserve)
 4. **Detects price increases** - Catches when services quietly raised prices on you
 5. **Tracks annual subscriptions** - Flags yearly charges with estimated renewal dates so you don't forget
 6. **Monitors category caps** - Tracks progress toward $150K Amex/Chase bonus limits with overflow suggestions
@@ -77,15 +77,22 @@ The skill automatically flags when you're paying for services covered by card cr
 
 | Service | Card with Credit | You Save |
 |---------|------------------|----------|
-| Disney+, Hulu, ESPN+ | Amex Platinum | $84/yr |
-| Apple TV+ | Amex Platinum | $84/yr |
+| Disney+, Hulu, ESPN, Peacock, Paramount+, NYTimes | Amex Platinum | $300/yr |
 | Uber/Uber Eats | Amex Platinum | $200/yr |
-| DoorDash | Chase Sapphire Reserve | $60/yr + DashPass |
-| Adobe Creative Cloud | Amex Business Platinum | $150/yr |
+| Uber One | Amex Platinum | $120/yr |
+| ChatGPT Business | Amex Business Platinum or Business Gold | $300/yr |
+| Adobe Creative Cloud | Amex Business Platinum | $250/yr (after $600 Adobe spend) |
 | Cell phone bill | Amex Business Platinum | $120/yr |
+| Walmart+ | Amex Platinum or Business Gold | $155/yr |
 | Grubhub | Amex Gold | $120/yr |
+| DoorDash | Chase Sapphire Reserve | Up to $420/yr + DashPass |
+| Lyft | Chase Sapphire Reserve | $120/yr |
+| StubHub | Chase Sapphire Reserve | $300/yr |
+| Peloton | Chase Sapphire Reserve | $120/yr |
+| Google Workspace | Chase Sapphire Reserve for Business | $200/yr |
+| Instacart | Chase Ink Business Cash / Unlimited | $240/yr |
 
-See `references/credit-cards.md` for the full list of 40+ credits across all major cards.
+See `references/credit-cards.md` for the full list (last verified December 15, 2026). Card credits change often, so check the issuer before acting on one.
 
 ## Included References
 
